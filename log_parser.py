@@ -145,10 +145,10 @@ CLF_RE = re.compile(
     r'^(?P<ip>\S+)'
     r'\s+\S+\s+(?P<user>\S+)'                   # identd and auth user, usually "-"
     r'\s+\[(?P<ts>[^\]]+)\]'                    # any bracketed timestamp style
-    r'\s+"(?P<request>[^"]*)"'                  # "GET /path HTTP/1.1"
+    r'\s+"(?P<request>(?:[^"\\]|\\.)*)"'                  # "GET /path HTTP/1.1"
     r'\s+(?P<status>\d{3})'
     r'\s+(?P<bytes>\d+|-)'
-    r'(?:\s+"(?P<referrer>[^"]*)"\s+"(?P<agent>[^"]*)")?'
+    r'(?:\s+"(?P<referrer>(?:[^"\\]|\\.)*)"\s+"(?P<agent>(?:[^"\\]|\\.)*)")?'
     r'(?:\s+(?P<duration>\d+(?:\.\d+)?)\s*(?P<unit>ms|s))?'   # optional timing tail
     r'\s*$'
 )
