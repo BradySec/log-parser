@@ -125,6 +125,18 @@ class TestParsers(unittest.TestCase):
             '1.2.3.4 - - [10/Oct/2000:13:55:36 -0700] "GET / HTTP/1.1" 304 -')
         self.assertEqual(record.bytes, "0")
 
+    def test_clf_escaped_quotes(self):
+        common = SAMPLES["common"].replace("apache_pb.gif", r'a\"b')
+        self.assertEqual(lp.parse_clf(common).url, r'/a\"b')
+        for suffix in (r' "a\"b" "agent"', r' "-" "a\"b"', r' "-" "a\\"'):
+            with self.subTest(suffix=suffix):
+                record = lp.parse_clf(SAMPLES["common"] + suffix + " 0.250 s")
+                self.assertEqual(record.format, "combined")
+                self.assertEqual(record.duration_ms, 250)
+
+    def test_clf_unterminated_quoted_field(self):
+        self.assertIsNone(lp.parse_clf(SAMPLES["common"] + r' "-" "open\"'))
+
     def test_clf_timing_tail(self):
         record = lp.parse_line(
             '203.0.113.9 - - [10/Oct/2000:13:55:40 -0700] "GET /.env HTTP/1.1" '
